@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the app in release mode and wrap it in build/<APP_NAME>.app. Everything app-specific is in app.env.
+# Build the app in release mode and wrap it in build/<APP_NAME>.app. Everything app-specific is in app.conf.
 #   bash make-app.sh                        # build, ad-hoc signed, for this Mac
 #   bash make-app.sh --open                 # build, then open it
 #   bash make-app.sh --release              # sign with Developer ID, notarize, staple, DMG + zip, sign the zip for
@@ -32,11 +32,11 @@ done
 cd "$(dirname "$0")"
 
 die() { echo "make-app.sh: $*" >&2; exit 1; }
-[ -f app.env ] || die "no app.env next to make-app.sh"
+[ -f app.conf ] || die "no app.conf next to make-app.sh"
 # shellcheck source=/dev/null
-. ./app.env
+. ./app.conf
 for var in APP_NAME APP_DISPLAY_NAME APP_BUNDLE_ID APP_RELEASE_REPO; do
-  [ -n "${!var:-}" ] || die "app.env must set $var"
+  [ -n "${!var:-}" ] || die "app.conf must set $var"
 done
 APP_MIN_MACOS="${APP_MIN_MACOS:-14.0}"
 APP_MENU_BAR="${APP_MENU_BAR:-0}"

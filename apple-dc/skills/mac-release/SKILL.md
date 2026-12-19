@@ -15,7 +15,7 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/doctor.sh --notary <the app's profile> --spar
 A `MISSING` line is the first thing to fix; say which, and how (the fixes are below).
 
 The app's own `make-app.sh` does the work; it came from `${CLAUDE_PLUGIN_ROOT}/templates/mac/` (an app scaffolded by
-`new-apple-app` has it). An older app with its own scripts: copy in `make-app.sh` and write an `app.env`, keeping
+`new-apple-app` has it). An older app with its own scripts: copy in `make-app.sh` and write an `app.conf`, keeping
 the app's existing bundle ID, executable name and Sparkle key, so installed copies still update.
 
 ## One-time setup, per Mac and per app
@@ -31,7 +31,7 @@ same steps with its own names.
    revokes all of them, and every profile built on one breaks at once.
 3. **A Sparkle key per app** (per app, on the Mac that releases it): `swift build`, then
    `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account <account>` (the account is `APP_SPARKLE_ACCOUNT` in
-   `app.env`). Commit the printed public key as `sparkle-public-key`. Have the user back up the private key
+   `app.conf`). Commit the printed public key as `sparkle-public-key`. Have the user back up the private key
    (`generate_keys --account <account> -x <file>` into their password manager, then delete the file): losing it means
    installed copies can never update again.
 4. **The release repo**: the app's own public GitHub repo, with nothing but app releases on it, so

@@ -36,7 +36,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/new-app.py ios --repo . --name <Name> --di
 It refuses to write over an existing folder and prints every file it wrote.
 
 **Mac** gets: `Package.swift` (Sparkle pinned exactly), the app target with "Check for Updates…" and the
-move-to-Applications offer, a `<Name>Core` library with its tests, `app.env` (everything app-specific),
+move-to-Applications offer, a `<Name>Core` library with its tests, `app.conf` (everything app-specific),
 `make-app.sh`, `RELEASING.md`, `VERSION`, `release-notes/`, and `.github/workflows/<folder>.yml` (tests plus a release
 dry run on every PR). Anything else the app must carry inside its bundle goes in a `bundle-extras.sh` next to
 `make-app.sh` (it runs with `APP`, `REPO` and `BIN_DIR` set, before signing).
