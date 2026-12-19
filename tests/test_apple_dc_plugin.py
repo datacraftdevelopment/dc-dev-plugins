@@ -84,14 +84,14 @@ class ScaffoldTests(unittest.TestCase):
         r = scaffold(self.repo, 'mac')
         self.assertEqual(r.returncode, 0, r.stderr)
         app = self.repo / '_mac'
-        for rel in ('Package.swift', 'app.env', 'make-app.sh', 'RELEASING.md', 'VERSION', '.gitignore',
+        for rel in ('Package.swift', 'app.conf', 'make-app.sh', 'RELEASING.md', 'VERSION', '.gitignore',
                     'Sources/Tally/TallyApp.swift', 'Sources/Tally/AppUpdater.swift',
                     'Sources/Tally/MoveToApplications.swift', 'Sources/TallyCore/AppLocation.swift',
                     'Tests/TallyCoreTests/AppLocationTests.swift', 'release-notes/0.1.0.md'):
             self.assertTrue((app / rel).is_file(), rel)
         self.assertFalse((app / 'Sources/Tally/App.menubar.swift').exists())
         self.assertIn('MenuBarExtra', (app / 'Sources/Tally/TallyApp.swift').read_text())
-        env = (app / 'app.env').read_text()
+        env = (app / 'app.conf').read_text()
         self.assertIn('APP_MENU_BAR=1', env)
         self.assertIn('APP_SPARKLE_ACCOUNT="tally"', env)
         self.assertIn('Example Ltd', env)
@@ -107,7 +107,7 @@ class ScaffoldTests(unittest.TestCase):
         r = scaffold(self.repo, 'mac', '--window', '--dir', 'app')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('WindowGroup', (self.repo / 'app/Sources/Tally/TallyApp.swift').read_text())
-        self.assertIn('APP_MENU_BAR=0', (self.repo / 'app/app.env').read_text())
+        self.assertIn('APP_MENU_BAR=0', (self.repo / 'app/app.conf').read_text())
 
     def test_ios_app(self):
         r = scaffold(self.repo, 'ios')

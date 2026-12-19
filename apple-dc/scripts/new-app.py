@@ -20,7 +20,7 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
 TEMPLATES = PLUGIN / 'templates'
-TEXT_SUFFIXES = {'.swift', '.sh', '.md', '.yml', '.json', '.plist', '.env', ''}
+TEXT_SUFFIXES = {'.swift', '.sh', '.md', '.yml', '.json', '.plist', '.env', '.conf', ''}
 
 
 def fail(message: str) -> None:
