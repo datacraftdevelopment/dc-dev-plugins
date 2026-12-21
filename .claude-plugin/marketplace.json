@@ -16,6 +16,11 @@
       "description": "Light pm: Joe's personal layer on top of the agent-runway plugin, which carries the shaping and hands-on skills (plans run by subagents, TDD, debugging, verification). Runway is used only in repos added to it, after one ask. Adds whats-next / stepping-away / checkpoint, the scaffold, design-handoff, second-opinion (Sol via Ringer plus a fresh Opus), ship-acceptance, the credential guard, gate-hooks, review-policy, ui-test, okf, granola-transcript, and Matt Pocock's domain-modeling, codebase-design, research and pr. Requires agent-runway (installed from its own marketplace). Install instead of pm, never alongside it."
     },
     {
+      "name": "pm-core",
+      "source": "./pm-core",
+      "description": "The small pm, written for Opus 5.6 and Fable 5.2. Five core skills: shape (goal, grilling in rounds, mockup, spec with Acceptance), map (settles the open decisions in big, foggy work), lead (build here or through nested sessions this one manages), land (one review, merge, prove it) and handoff (one state file; \"stepping away\" commits, merges, cleans up and sets up the next session). Extras load only when needed: second-opinion, design-handoff, glossary, organize (sorts code or FileMaker scripts into logical chunks), okf, ui-test, gate-hooks, scaffold. Carries the credential guard and needs no other plugin. An alternative to pm and pm-sp: install one of the three."
+    },
+    {
       "name": "design-dc",
       "source": "./design-dc",
       "description": "DataCraft design workflow: design-handoff (the crossing brief for claude.ai/design), html-artifacts (rich editorial HTML instead of long markdown), excalidraw-artifacts (HTML artifact \u2192 locked Excalidraw markup canvas, and annotation readback), design-sync (component-library sync via the built-in DesignSync tool). Pairs with the separate claude-design bridge plugin."
