@@ -1,0 +1,9 @@
+{
+  "name": "pm-core",
+  "version": "0.1.0",
+  "description": "The small pm, written for Opus 5.6 and Fable 5.2. Four core skills: shape (goal, mockup, spec with Acceptance), lead (build here or through nested sessions this one manages), land (one review, merge, prove it) and handoff (one state file; \"stepping away\" commits, merges, cleans up and sets up the next session). Extras load only when needed: second-opinion, design-handoff, domain-modeling, okf, ui-test, gate-hooks, scaffold. Carries the credential guard. An alternative to pm and pm-sp: install one of the three.",
+  "author": {
+    "name": "Joe",
+    "email": "digitaljoed@gmail.com"
+  }
+}

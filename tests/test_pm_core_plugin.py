@@ -1,0 +1,198 @@
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PM = ROOT / 'pm'
+SP = ROOT / 'pm-sp'
+CORE = ROOT / 'pm-core'
+CLEANUP = CORE / 'scripts/cleanup.py'
+
+MAIN_SKILLS = {'shape', 'lead', 'land', 'handoff'}
+EXTRAS = {'second-opinion', 'scaffold', 'design-handoff', 'domain-modeling', 'okf', 'ui-test',
+          'gate-hooks', 'credential-guard'}
+
+
+def git(cwd, *args):
+    return subprocess.run(['git', '-C', str(cwd), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+class PluginTests(unittest.TestCase):
+    def test_registered(self):
+        manifest = json.loads((CORE / '.claude-plugin/plugin.json').read_text())
+        self.assertEqual(manifest['name'], 'pm-core')
+        market = json.loads((ROOT / '.claude-plugin/marketplace.json').read_text())
+        entry = next(p for p in market['plugins'] if p['name'] == 'pm-core')
+        self.assertEqual(entry['source'], './pm-core')
+
+    def test_skill_set(self):
+        paths = list((CORE / 'skills').glob('*/SKILL.md'))
+        self.assertEqual({p.parent.name for p in paths}, MAIN_SKILLS | EXTRAS)
+        for path in paths:
+            self.assertRegex(path.read_text(), rf'(?m)^name: {path.parent.name}$')
+
+    def test_core_stays_small_and_calm(self):
+        for name in MAIN_SKILLS:
+            text = (CORE / f'skills/{name}/SKILL.md').read_text()
+            self.assertLess(len(text.split()), 800, name)
+            self.assertNotRegex(text, r'\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT)\b', name)
+
+    def test_references_resolve(self):
+        for path in CORE.rglob('*.md'):
+            text = path.read_text()
+            self.assertNotRegex(text, r'(?<![\w-])(pm|pm-sp|superpowers):[a-z]', path)
+            for name in re.findall(r'pm-core:([a-z-]+)', text):
+                self.assertIn(name, MAIN_SKILLS | EXTRAS, path)
+            for rel in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)', text):
+                self.assertTrue((CORE / rel).exists(), f'{path}: {rel}')
+
+    def test_copies_match_their_source(self):
+        for rel in ['hooks/credential-guard.sh', 'hooks/hooks.json', 'scripts/credential_guard.py',
+                    'scripts/credential_policy.py', 'scripts/credential-policy.json',
+                    'scripts/install_gates.py', 'scripts/stacks.py', 'stacks.json', 'kit/sdlc_gate.py',
+                    'kit/gates.starter.json', 'skills/gate-hooks/SKILL.md', 'skills/okf/SKILL.md']:
+            self.assertEqual((CORE / rel).read_bytes(), (PM / rel).read_bytes(), rel)
+        self.assertEqual((CORE / 'skills/domain-modeling/SKILL.md').read_bytes(),
+                         (SP / 'skills/domain-modeling/SKILL.md').read_bytes())
+
+    def test_nested_sessions_name_a_model(self):
+        text = (CORE / 'skills/lead/SKILL.md').read_text()
+        self.assertIn('claude --bg --model <sonnet|opus>', text)
+        self.assertIn("don't merge", text)
+
+    def test_credential_guard_suite(self):
+        result = subprocess.run(['bash', str(CORE / 'hooks/test-credential-guard.sh')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout[-2000:])
+
+
+class CleanupTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name).resolve()
+        self.origin = self.dir / 'origin.git'
+        self.repo = self.dir / 'repo'
+        subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(self.origin)], check=True)
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(self.repo)], check=True)
+        git(self.repo, 'config', 'user.email', 'test@example.com')
+        git(self.repo, 'config', 'user.name', 'Test')
+        git(self.repo, 'config', 'commit.gpgsign', 'false')
+        git(self.repo, 'remote', 'add', 'origin', str(self.origin))
+        (self.repo / '.gitignore').write_text('*.local\nnode_modules/\n')
+        git(self.repo, 'add', '.gitignore')
+        git(self.repo, 'commit', '-qm', 'start')
+        git(self.repo, 'push', '-q', '-u', 'origin', 'main')
+
+    def branch(self, name, merged=True):
+        tree = self.dir / f'tree-{name}'
+        git(self.repo, 'worktree', 'add', '-q', '-b', name, str(tree))
+        (tree / f'{name}.txt').write_text(name)
+        git(tree, 'add', f'{name}.txt')
+        git(tree, 'commit', '-qm', name)
+        git(tree, 'push', '-q', '-u', 'origin', name)
+        if merged:
+            git(self.repo, 'merge', '-q', '--no-ff', '-m', f'merge {name}', name)
+            git(self.repo, 'push', '-q', 'origin', 'main')
+        return tree
+
+    def clean(self, *args, cwd=None):
+        result = subprocess.run([sys.executable, str(CLEANUP), '--root', str(self.repo), '--base', 'origin/main', *args],
+                                capture_output=True, text=True, cwd=cwd or self.repo)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def why(self, report, branch):
+        return next(k['why'] for k in report['kept'] if k.get('branch') == branch)
+
+    def branches(self):
+        return git(self.repo, 'for-each-ref', '--format=%(refname:short)', 'refs/heads').split()
+
+    def test_removes_folder_branch_and_remote(self):
+        tree = self.branch('done')
+        report = self.clean('--mine', 'done', '--remote', '--apply')
+        self.assertEqual([r['branch'] for r in report['removed']], ['done'])
+        self.assertFalse(tree.exists())
+        self.assertEqual(self.branches(), ['main'])
+        self.assertEqual(git(self.repo, 'ls-remote', '--heads', 'origin', 'done'), '')
+
+    def test_lists_without_apply(self):
+        tree = self.branch('done')
+        report = self.clean('--mine', 'done')
+        self.assertEqual([r['branch'] for r in report['would_remove']], ['done'])
+        self.assertTrue(tree.exists())
+
+    def test_keeps_unmerged_work(self):
+        tree = self.branch('half', merged=False)
+        report = self.clean('--mine', 'half', '--remote', '--apply')
+        self.assertIn('not in origin/main', self.why(report, 'half'))
+        self.assertTrue(tree.exists())
+
+    def test_keeps_uncommitted_and_untracked_files(self):
+        tree = self.branch('dirty')
+        (tree / 'note.txt').write_text('not saved')
+        self.assertIn('uncommitted', self.why(self.clean('--mine', 'dirty', '--apply'), 'dirty'))
+        self.assertTrue((tree / 'note.txt').exists())
+
+    def test_ignored_files(self):
+        tree = self.branch('ignored')
+        (tree / 'node_modules').mkdir()
+        (tree / 'node_modules/x.js').write_text('x')
+        (tree / 'env.local').write_text('A=1')
+        self.assertIn('env.local', self.why(self.clean('--mine', 'ignored', '--apply'), 'ignored'))
+        self.assertTrue(tree.exists())
+        (self.repo / 'env.local').write_text('A=1')  # now a copy exists in the main checkout
+        self.assertEqual(len(self.clean('--mine', 'ignored', '--apply')['removed']), 1)
+        self.assertFalse(tree.exists())
+
+    def test_keeps_locked_and_current_folder(self):
+        locked, here = self.branch('locked'), self.branch('here')
+        git(self.repo, 'worktree', 'lock', str(locked))
+        report = self.clean('--mine', 'locked', 'here', '--apply', cwd=here)
+        self.assertIn('locked', self.why(report, 'locked'))
+        self.assertIn('inside', self.why(report, 'here'))
+        self.assertTrue(locked.exists() and here.exists())
+
+    def test_old_leftovers_go_and_new_ones_stay(self):
+        self.branch('leftover')
+        self.assertIn('last day', self.why(self.clean('--old', '--apply'), 'leftover'))
+        # A session that just started has no commits yet and also looks merged.
+        git(self.repo, 'branch', 'fresh')
+        past = time.time() - 3 * 24 * 60 * 60
+        tree = self.dir / 'tree-leftover'
+        log = self.repo / '.git/logs/refs/heads/leftover'
+        log.write_text(re.sub(r'> \d{10} ', f'> {int(past)} ', log.read_text()))
+        for path in [tree, self.repo / '.git/worktrees/tree-leftover/index']:
+            os.utime(path, (past, past))
+        report = self.clean('--old', '--apply')
+        self.assertEqual([r['branch'] for r in report['removed']], ['leftover'])
+        self.assertIn('fresh', self.branches())
+
+    def test_old_keeps_long_lived_branches(self):
+        git(self.repo, 'branch', 'develop')
+        self.assertIn('on purpose', self.why(self.clean('--old', '--apply'), 'develop'))
+        self.assertIn('develop', self.branches())
+
+    def test_keeps_remote_with_newer_commits(self):
+        tree = self.branch('ahead')
+        (tree / 'more.txt').write_text('more')
+        git(tree, 'add', 'more.txt')
+        git(tree, 'commit', '-qm', 'more')
+        git(tree, 'push', '-q')
+        git(tree, 'reset', '-q', '--hard', 'HEAD~1')
+        report = self.clean('--mine', 'ahead', '--remote', '--apply')
+        self.assertIn('not in origin/main', self.why(report, 'origin/ahead'))
+        self.assertNotEqual(git(self.repo, 'ls-remote', '--heads', 'origin', 'ahead'), '')
+
+    def test_never_removes_base(self):
+        self.assertIn('base', self.why(self.clean('--mine', 'main', '--apply'), 'main'))
+        self.assertEqual(self.branches(), ['main'])
+
+
+if __name__ == '__main__':
+    unittest.main()
