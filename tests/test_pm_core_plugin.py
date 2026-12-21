@@ -10,12 +10,11 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PM = ROOT / 'pm'
-SP = ROOT / 'pm-sp'
 CORE = ROOT / 'pm-core'
 CLEANUP = CORE / 'scripts/cleanup.py'
 
-MAIN_SKILLS = {'shape', 'lead', 'land', 'handoff'}
-EXTRAS = {'second-opinion', 'scaffold', 'design-handoff', 'domain-modeling', 'okf', 'ui-test',
+MAIN_SKILLS = {'shape', 'map', 'lead', 'land', 'handoff'}
+EXTRAS = {'second-opinion', 'scaffold', 'design-handoff', 'glossary', 'organize', 'okf', 'ui-test',
           'gate-hooks', 'credential-guard'}
 
 
@@ -56,10 +55,27 @@ class PluginTests(unittest.TestCase):
         for rel in ['hooks/credential-guard.sh', 'hooks/hooks.json', 'scripts/credential_guard.py',
                     'scripts/credential_policy.py', 'scripts/credential-policy.json',
                     'scripts/install_gates.py', 'scripts/stacks.py', 'stacks.json', 'kit/sdlc_gate.py',
-                    'kit/gates.starter.json', 'skills/gate-hooks/SKILL.md', 'skills/okf/SKILL.md']:
+                    'kit/gates.starter.json', 'skills/gate-hooks/SKILL.md']:
             self.assertEqual((CORE / rel).read_bytes(), (PM / rel).read_bytes(), rel)
-        self.assertEqual((CORE / 'skills/domain-modeling/SKILL.md').read_bytes(),
-                         (SP / 'skills/domain-modeling/SKILL.md').read_bytes())
+
+    def test_okf_follows_current_spec(self):
+        text = (CORE / 'skills/okf/SKILL.md').read_text()
+        example = text.split('```markdown')[1].split('```')[0]
+        for key in ['generated:', 'sources:', '[^ddr]']:
+            self.assertIn(key, example)
+        for retired in ['timestamp:', '# Citations']:
+            self.assertNotIn(retired, example)
+
+    def test_needs_no_other_plugin(self):
+        self.assertNotIn('dependencies', json.loads((CORE / '.claude-plugin/plugin.json').read_text()))
+        for name in MAIN_SKILLS:
+            self.assertNotRegex((CORE / f'skills/{name}/SKILL.md').read_text(), r'(?i)ringer|codex', name)
+        for name in ['second-opinion', 'ui-test']:
+            self.assertRegex((CORE / f'skills/{name}/SKILL.md').read_text(), r'Without Ringer', name)
+
+    def test_no_runway(self):
+        for path in (CORE / 'skills').rglob('*.md'):
+            self.assertNotRegex(path.read_text(), r'(?i)runway', path)
 
     def test_nested_sessions_name_a_model(self):
         text = (CORE / 'skills/lead/SKILL.md').read_text()

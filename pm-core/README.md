@@ -1,6 +1,6 @@
 # pm-core
 
-The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text.
+The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text. It runs on its own: no other plugin is needed.
 
 **Status: 0.1.0, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
 
@@ -13,12 +13,13 @@ The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like a
 
 | Skill | What it does | Say |
 |---|---|---|
-| `shape` | Goal, mockup for anything with a screen, a one-page spec with Acceptance lines | "let's figure out…", "grill me", "spec this" |
-| `lead` | Builds here by default, or runs up to three nested sessions and lands their work | "build it", "nested sessions" |
+| `shape` | The conversation, a mockup or prototype when trying it beats talking, a one-page spec with Acceptance lines | "let's figure out…", "grill me", "spec this" |
+| `map` | For big, foggy work: the destination, the decisions still open and what isn't clear yet, settled across sessions | "map this", "wayfinder", "work the map" |
+| `lead` | Builds here, with parallel subagents, or with up to three nested sessions, then lands the work | "build it", "orchestrate this", "nested sessions" |
 | `land` | One fresh review, a merge pinned to the reviewed commit, then proof on the real thing | "merge it", "is it really done?" |
 | `handoff` | Opens, re-aims and closes a session from `docs/state.md` | "what's next", "stepping away" |
 
-Extras load only when a job needs them: `second-opinion`, `design-handoff`, `domain-modeling`, `okf`, `ui-test`, `gate-hooks`, `credential-guard`, `scaffold`.
+Extras load only when a job needs them: `second-opinion`, `design-handoff`, `glossary`, `organize`, `okf`, `ui-test`, `gate-hooks`, `credential-guard`, `scaffold`.
 
 ## Stepping away
 
@@ -39,26 +40,36 @@ One phrase commits, pushes, merges what is finished, removes merged worktree fol
 }
 ```
 
+## The flow
+
+Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. Work too big or foggy for one spec gets a `map` first.
+
 ## What it assumes
 
 - `git`, `gh` and Python 3.9 or later.
 - Claude Code 2.1.236 or later for nested sessions, 2.1.333 or later for `/code-review` to read `REVIEW.md`.
-- Ringer on the Mac for `ui-test` and for the second vendor in `second-opinion`. See the marketplace README.
-- `agent-runway` only in repos that use the Runway app. Specs use the same `## Acceptance` lines, so `file-tickets` can read them. Its shaping and building skills overlap with these, so leave it off elsewhere.
-- Not upstream Superpowers. It tells every session to load a skill before doing anything, which works against this plugin.
+- Ringer is optional. With it, `second-opinion` adds a reader from another vendor and `ui-test` can use Codex to drive the app.
+- Turn off `agent-runway`: its shaping and building skills overlap with these.
+- Turn off upstream Superpowers. It tells every session to load a skill before doing anything, which works against this plugin.
 
 ## What was left out
 
 | From pm or pm-sp | Now |
 |---|---|
 | `whats-next`, `checkpoint`, `stepping-away`, `session-succession` | `handoff` |
-| `discovery`, `fast-grill`, and agent-runway's shaping skills | `shape` |
+| `discovery`, `fast-grill`, and agent-runway's shaping skills | `shape`. Few questions, grouped in one plain message with a recommendation on each. Technical choices are researched, made for you and listed. The second model on every round is gone; `second-opinion` covers the big ones |
 | `nested-sessions`, `orchestrate`, and agent-runway's plan-running skills | `lead` |
 | `ship-acceptance`, `pr`, `verify-before-done`, `review-policy` | `land`, with `templates/REVIEW.md` |
-| `codebase-design`, `research`, test-first and debugging skills | Dropped on the guess that these models do it unprompted. Restore one if results get worse |
+| `research`, test-first and debugging skills | A line or two in `lead` and `map`; the rest dropped on the guess that these models do it unprompted. Restore one if results get worse |
+| `okf` for format 0.1 | `okf`, rewritten for 0.3 |
+| Matt Pocock's `domain-modeling` | `glossary`, our own. Lasting decisions go in `docs/adr/` |
+| His `improve-codebase-architecture` and `codebase-design` | `organize`, our own, with a part on FileMaker script folders |
+| His `wayfinder` and `grilling` | `map` and `shape`, written fresh with the ideas credited to him: the destination, the fog, questions in rounds. One file instead of tracker tickets, and his four ticket types are now a word saying how to settle each question |
+| His `to-spec`, `to-tickets`, `implement`, `implement-spec` | The spec with its pieces, then `lead` |
+| Superpowers' brainstorm, plan and subagent run | `shape` then `lead`. Independent pieces run side by side, with one review at the end instead of one per task |
 | `granola-transcript` | Dropped: the Granola connector now takes the shared links it worked around |
-| `board`, pm's `runway` | Dropped |
+| `board`, Runway | Dropped |
 
 ## Adding to it
 
-Add a rule only when a real run went wrong without it, and cut any rule that makes no difference. Keep each core skill under about 750 words; `tests/test_pm_core_plugin.py` checks.
+Add a rule only when a real run went wrong without it, and cut any rule that makes no difference. Keep each core skill under 800 words; `tests/test_pm_core_plugin.py` checks.

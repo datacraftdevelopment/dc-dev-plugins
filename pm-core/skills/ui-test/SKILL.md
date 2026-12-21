@@ -1,13 +1,13 @@
 ---
 name: ui-test
-description: Use when a change to any macOS app with a window — a native Swift/SwiftUI app, FileMaker Pro, an Electron or Catalyst app — needs testing through its real UI rather than a headless or unit path, and the test should be run by an agent with computer use. Also use when a Codex or Claude computer-use run has returned a "done" or a screenshot and you need to decide whether it actually passed, or when a UI test could not run (wrong window, login failed, computer-use approval refused). Requires Ringer and the target app running on this Mac.
+description: Use when a change to any macOS app with a window — a native Swift/SwiftUI app, FileMaker Pro, an Electron or Catalyst app — needs testing through its real UI rather than a headless or unit path, and the test should be run by an agent with computer use. Also use when a Codex or Claude computer-use run has returned a "done" or a screenshot and you need to decide whether it actually passed, or when a UI test could not run (wrong window, login failed, computer-use approval refused). Requires computer use and the target app running on this Mac; uses Ringer when it is installed.
 allowed-tools: Bash, Read, Write
 ---
 
 # ui-test — agent-run UI tests with evidence, not claims
 
 Three seats, never merged: the **builder** (you) writes the instruction, the
-**runner** (Codex computer-use, under Ringer) performs it and returns a receipt,
+**runner** (an agent with computer use) performs it and returns a receipt,
 the **verifier** (a fresh model context) reads the receipt and rules. The
 runner's "done" is never a pass. A green Ringer check on the runner task means
 *the receipt is well-formed*, not that the product works.
@@ -15,6 +15,12 @@ runner's "done" is never a pass. A green Ringer check on the runner task means
 Nothing below depends on which app is under test. What changes per app is the
 approval, the preconditions, and the non-UI channel — those live in
 `references/targets/` (FileMaker Pro, native macOS). Read the matching profile.
+
+**Without Ringer,** the workflow is the same. The runner is a fresh Claude session with
+computer use, the verifier a fresh subagent that gets only the receipt and its files,
+and you run `check_receipt.py` and `check_verdict.py` yourself. Where a step or a
+reference says Ringer or Codex, read it that way. Claude can't type into some fields
+without taking over the screen, so tell the user before a run that types.
 
 ## Workflow
 
@@ -37,7 +43,7 @@ approval, the preconditions, and the non-UI channel — those live in
    assertion has an id, a type, an exact expected value, and the evidence that
    proves it. Preconditions state the window title, the screen or view, the
    record or fixture identity, the account. Hard rules travel in the spec.
-4. **Dispatch through Ringer** with `references/manifest-template.json`:
+4. **Dispatch,** through Ringer when it is installed, with `references/manifest-template.json`:
    resolve the plugin root from this loaded skill's location in either host;
    fill absolute, shell-quoted runtime script paths before dispatch. Ensure the
    check's Python has Pillow (`<ui-test-plugin-root>/requirements.txt`). Fill

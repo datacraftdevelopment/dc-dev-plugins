@@ -26,7 +26,7 @@ What ships:
 
 ## Assumes
 
-- **Ringer** (see the repo README) — every runner and verifier is a Ringer task.
+- **Ringer**, optional (without it, see the skill's "Without Ringer") — every runner and verifier is a Ringer task.
 - **Codex computer-use approved for the target app with "always" scope**, granted
   once per app in the interactive Codex CLI. Desktop-app approvals are session-scoped and
   headless `codex exec` auto-declines the prompt.

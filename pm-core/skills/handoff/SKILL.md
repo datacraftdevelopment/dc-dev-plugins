@@ -33,7 +33,7 @@ This one command is the user's go to commit, push, merge what is ready, clean up
 
    It removes only what is already merged and clean, and lists what it kept and why. Don't force the rest. After a squash merge it keeps the branch, because the commits differ: confirm the merge on GitHub, then remove that one yourself.
 6. **Leave it ready:** the main checkout is on the base branch, up to date and clean, with the checks passing.
-7. **Report in a few lines:** what merged, what didn't and why, what was cleaned up, what waits on the user, and a one-line prompt for the next session.
+7. **Report in a few lines:** what merged, what didn't and why, what was cleaned up, what waits on the user, and a one-line prompt for the next session. If something kept slowing this session down, suggest one fix for it, a check rather than a rule where a check can catch it.
 
 Keep these for the user, listed once at the end instead of asked along the way: a production deploy or release, a merge that triggers one unless `CLAUDE.md` allows it, a message to a client, a failing check, and changes you didn't make and can't explain. If a permission check refuses a step, leave that step ready with its exact command and carry on with the rest.
 
@@ -61,4 +61,4 @@ Goal: <what is true when this project succeeds>
 - <date>: <idea>
 ```
 
-Keep it under a page. A decision that will puzzle someone later goes in `docs/adr/` (see `domain-modeling`).
+Keep it under a page. A decision that will puzzle someone later goes in `docs/adr/`.
