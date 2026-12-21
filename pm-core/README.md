@@ -42,7 +42,7 @@ One phrase commits, pushes, merges what is finished, removes merged worktree fol
 
 ## The flow
 
-Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. Work too big or foggy for one spec gets a `map` first.
+Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. Each skill hands over to the next, so you don't need to name them. You are asked for your answers while shaping, a yes on the spec, and a go to merge. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. Work too big or foggy for one spec gets a `map` first.
 
 ## What it assumes
 

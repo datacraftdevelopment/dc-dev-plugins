@@ -58,4 +58,4 @@ Go on while the conversation is still useful. When it gets long or the user has 
 
 ## Finish
 
-When Open and "Not clear yet" are both empty, write the Pieces in build order, each small enough for one spec. A piece whose decisions are all settled can go to `shape` for its spec and be built while the rest of the map is still open.
+When Open and "Not clear yet" are both empty, write the Pieces in build order, each small enough for one spec. Then continue with `shape` for the first piece's spec, without waiting to be told. A piece whose decisions are all settled can go ahead while the rest of the map is still open.

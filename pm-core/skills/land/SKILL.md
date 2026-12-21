@@ -45,6 +45,10 @@ Merged is not done. Run each Acceptance line in the spec against the real thing:
 
 After a production deploy, repeat the lines that matter there.
 
+## 5. Carry on
+
+If the spec or map has another piece ready, say in a line that it is next and start it: `lead` if it has a spec, `shape` if not. In a long session, update `docs/state.md` and suggest a fresh one instead.
+
 ## Say only what you saw
 
 Claim what the latest output shows and no more. Run each check once after the last change, and don't rerun one that passed on the same files. Fix the code, never the test, to get a pass.
