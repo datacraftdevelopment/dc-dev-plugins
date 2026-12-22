@@ -21,9 +21,9 @@ A bug starts with one command that fails because of that bug. Fix it after that,
 
 ## Before starting anyone
 
-- **The base is healthy.** The tests pass on the base branch, and a fresh worktree can install and run them. Otherwise you can't tell which piece broke what. A `.worktreeinclude` file copies ignored files such as `.env` into worktrees.
+- **The base is healthy.** The tests pass on the base branch, and a fresh worktree can install and run them. Otherwise you can't tell what broke it. A `.worktreeinclude` file copies ignored files such as `.env` into worktrees.
 - **Shared pieces are settled.** Commit the types, interfaces, schema changes and new packages that more than one piece needs. Two branches can merge cleanly and still not work together.
-- **Single things have one owner:** the database, a port, a simulator, any app with one front window.
+- **Single things have one owner:** a FileMaker file, the database, a port, a simulator. Each session claims its own (see `handoff`).
 
 ## Subagents
 
@@ -50,7 +50,7 @@ Name the model every time: `sonnet` for a piece with a clear spec, `opus` for on
 
 ## While nested sessions run
 
-Act on messages and notices. Don't poll or read transcripts unless a session stops answering: this session pays for everything it reads on every later turn.
+Act on messages and notices. Don't poll or read transcripts unless one stops answering: this session pays for everything it reads on every later turn.
 
 - **A question:** answer it from the spec, the repo or an earlier decision. Take only taste, scope and hard-to-undo choices to the user, with a recommendation.
 - **A correction from the user** goes to the session it affects. New scope becomes a new piece.

@@ -247,5 +247,43 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.branches(), ['main'])
 
 
+class InUseTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name).resolve() / 'repo'
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(self.repo)], check=True)
+        git(self.repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false',
+            'commit', '-q', '--allow-empty', '-m', 'start')
+        self.tree = self.repo.parent / 'tree'
+        git(self.repo, 'worktree', 'add', '-q', '-b', 'side', str(self.tree))
+
+    def call(self, *args, cwd=None):
+        result = subprocess.run([sys.executable, str(CORE / 'scripts/in_use.py'), *args], capture_output=True,
+                                text=True, cwd=cwd or self.repo)
+        return result.returncode, json.loads(result.stdout)
+
+    def test_one_session_at_a_time_across_worktrees(self):
+        self.assertEqual(self.call('take', 'Sales.fmp12', '--by', 'one')[0], 0)
+        code, answer = self.call('take', 'db/sales', '--by', 'two', cwd=self.tree)
+        self.assertEqual((code, answer['in_use']['by']), (1, 'one'))
+        self.assertEqual(self.call('take', 'Sales', '--by', 'one')[0], 0)
+        self.assertEqual(self.call('take', 'Billing', '--by', 'two')[0], 0)
+        self.assertEqual(git(self.repo, 'status', '--porcelain'), '')
+
+    def test_only_the_holder_frees_it(self):
+        self.call('take', 'Sales', '--by', 'one')
+        self.call('take', 'Billing', '--by', 'two')
+        self.assertEqual(self.call('free', 'Sales', '--by', 'two')[0], 1)
+        self.assertEqual(self.call('free', '--all', '--by', 'one')[0], 0)
+        self.assertEqual([c['by'] for c in self.call('list', cwd=self.tree)[1]], ['two'])
+        self.assertEqual(self.call('take', 'Sales', '--by', 'two')[0], 0)
+
+    def test_a_race_has_one_winner(self):
+        racers = [subprocess.Popen([sys.executable, str(CORE / 'scripts/in_use.py'), 'take', 'Sales', '--by', str(n)],
+                                   cwd=self.repo, stdout=subprocess.DEVNULL) for n in range(8)]
+        self.assertEqual(sorted(r.wait() for r in racers), [0] + [1] * 7)
+
+
 if __name__ == '__main__':
     unittest.main()
