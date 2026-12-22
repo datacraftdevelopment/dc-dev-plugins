@@ -7,6 +7,8 @@ description: "Get finished work reviewed, merged and proven: one fresh review, a
 
 ## 1. Review once
 
+If the project has a `CHANGELOG.md`, first add a plain line for each change its users will notice, in the file's own style. Don't start one unless the user asks.
+
 Run the project's checks on the branch, then one `/code-review` in a fresh context. It reads the repo's `REVIEW.md` from the base branch if there is one (`${CLAUDE_PLUGIN_ROOT}/templates/REVIEW.md` is a starter). Have it read the spec too, for anything missing, wrong or not asked for. Fix what matters and recheck only the fix.
 
 Go further only when the spec says `not low` risk: use `second-opinion`, and check as much as the change needs. After three failed rounds on the same problem, stop and tell the user what is still wrong.

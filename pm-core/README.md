@@ -2,7 +2,7 @@
 
 The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text. It runs on its own: no other plugin is needed.
 
-**Status: 0.1.1, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
+**Status: 0.1.2, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
 
 ```
 /plugin uninstall pm-sp@dc-dev-plugins
@@ -42,7 +42,7 @@ One phrase commits, pushes, merges what is finished, removes merged worktree fol
 
 ## The flow
 
-Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. Each skill hands over to the next, so you don't need to name them. You are asked for your answers while shaping, a yes on the spec, and a go to merge. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. Work too big or foggy for one spec gets a `map` first.
+Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. Each skill hands over to the next, so you don't need to name them. You are asked for your answers while shaping, a yes on the spec, and a go to merge. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. There are no session logs either: git and the specs hold the history, including what was tried and didn't work. If a project has a `CHANGELOG.md`, `land` keeps it current. Work too big or foggy for one spec gets a `map` first.
 
 ## What it assumes
 

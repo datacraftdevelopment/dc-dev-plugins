@@ -15,7 +15,7 @@ Tell the user in a few lines where things stand, what waits on them, and the one
 
 ## During
 
-Commit working steps as you go without asking. Update the state file when something important changes: a piece finishes, the goal moves, a decision is made. If the goal changed, say what it was, what it is now and why, and fix the spec and any session still working from the old one. A session that ends without a goodbye should lose nothing.
+Commit working steps as you go without asking. Update the state file when something important changes: a piece finishes, the goal moves, a decision is made. If the goal changed, say what it was, what it is now and why, and fix the spec and any session still working from the old one. If something fails in a way worth remembering, add a line to the spec: what was tried and why it didn't work. A session that ends without a goodbye should lose nothing.
 
 ## Close: "stepping away"
 
