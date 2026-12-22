@@ -208,6 +208,24 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual([r['branch'] for r in report['removed']], ['leftover'])
         self.assertIn('fresh', self.branches())
 
+    def test_old_works_without_a_reflog(self):
+        past = time.time() - 3 * 24 * 60 * 60
+        git(self.repo, 'branch', 'fresh')
+        when = f'{int(past)} +0000'
+        commit = subprocess.run(['git', '-C', str(self.repo), 'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'old'],
+                                env={**os.environ, 'GIT_AUTHOR_DATE': when, 'GIT_COMMITTER_DATE': when},
+                                capture_output=True, text=True, check=True).stdout.strip()
+        git(self.repo, 'branch', 'copied', commit)
+        git(self.repo, 'merge', '-q', '--no-ff', '-m', 'merge copied', 'copied')
+        git(self.repo, 'push', '-q', 'origin', 'main')
+        for name in ['fresh', 'copied']:
+            (self.repo / f'.git/logs/refs/heads/{name}').write_text('')
+        for path in ['refs/heads/copied', 'logs/refs/heads/copied']:
+            os.utime(self.repo / '.git' / path, (past, past))
+        report = self.clean('--old', '--apply')
+        self.assertEqual([r['branch'] for r in report['removed']], ['copied'])
+        self.assertIn('last day', self.why(report, 'fresh'))
+
     def test_old_keeps_long_lived_branches(self):
         git(self.repo, 'branch', 'develop')
         self.assertIn('on purpose', self.why(self.clean('--old', '--apply'), 'develop'))

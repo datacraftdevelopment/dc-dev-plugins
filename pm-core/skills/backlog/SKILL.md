@@ -45,7 +45,7 @@ Save it at once, say so in a few words, and carry on with the work. Don't discus
 2. **Look before asking.** Read the code to tell a bug from a change, see what already exists and judge the size. Reproduce a bug if that is quick. Size is a rough guess for choosing, not a quote.
 3. **Recommend.** Show the list in groups: do now, not now, decline, and needs an answer from the client. Give each line a short reason. Follow the client's order unless you say why not, and name requests that conflict or belong together.
 4. **The user decides,** in one round: "yes to all", "yes, but not C3". Mark each line, and put the picks under Next in `docs/state.md` by their number, in order.
-5. **Draft what goes to the client:** what is planned, what isn't, and all the questions together. The user reads it before anything is sent.
+5. **Draft what goes to the client:** what is planned, what isn't, and all the questions together. Nothing reaches a client, by message or in their tracker, until the user approves that exact text. Picking the work or stepping away is not that approval.
 
 ## Then build what was picked
 

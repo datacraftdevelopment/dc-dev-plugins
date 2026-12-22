@@ -83,7 +83,16 @@ def last_touched(root, branch, tree):
     moved = git(root, 'reflog', 'show', '-1', '--date=unix', '--format=%gd', f'refs/heads/{branch}', '--',
                 check=False).stdout
     when = re.search(r'@\{(\d+)\}', moved)
-    times = [int(when[1])] if when else [time.time()]
+    if when:
+        times = [int(when[1])]
+    else:
+        # The reflog can be empty or gone, for example after the repo was copied. Then use the newest of
+        # the tip commit's date and the branch's own files, which are new when the branch is.
+        times = [int(git(root, 'log', '-1', '--format=%ct', f'refs/heads/{branch}', '--').stdout)]
+        for name in (f'refs/heads/{branch}', f'logs/refs/heads/{branch}'):
+            path = Path(root) / git(root, 'rev-parse', '--git-path', name).stdout.strip()
+            if path.exists():
+                times.append(path.stat().st_mtime)
     if tree:
         index = Path(git(tree, 'rev-parse', '--absolute-git-dir').stdout.strip()) / 'index'
         times += [p.stat().st_mtime for p in (index, tree) if p.exists()]
