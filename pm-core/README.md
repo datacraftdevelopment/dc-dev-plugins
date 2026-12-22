@@ -24,7 +24,7 @@ Extras load only when a job needs them: `backlog`, `second-opinion`, `design-han
 ## Two kinds of work
 
 - **New, from scratch:** `shape` (or `map` when it is big), then build.
-- **Changes to something that exists:** bugs, features and client requests go through `backlog`. It takes in a long list, sorts it and recommends. You pick, and only what you pick moves to Next in `docs/state.md`. `docs/backlog.md` keeps every request, with what became of it: picked, not now, declined or done. Then a bug or small change is just done, and a feature goes through `shape`.
+- **Changes to something that exists:** bugs, features and client requests go through `backlog`. It takes in a long list, sorts it and recommends. You pick, and only what you pick moves to Next in `docs/state.md`. `docs/backlog.md` keeps every request under the meeting it came from, with what became of it: picked, not now, declined or done. Then a bug or small change is just done, and a feature goes through `shape`.
 
 ## Stepping away
 
@@ -47,7 +47,7 @@ One phrase commits, pushes, merges what is finished, removes merged worktree fol
 
 ## The flow
 
-Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. Each skill hands over to the next, so you don't need to name them. You are asked for your answers while shaping, a yes on the spec, and a go to merge. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. There are no session logs either: git and the specs hold the history, including what was tried and didn't work. If a project has a `CHANGELOG.md`, `land` keeps it current. Work too big or foggy for one spec gets a `map` first.
+Talk it through, try anything that is easier to see than describe, write one page, build, land. Small clear requests skip straight to building. Each skill hands over to the next, so you don't need to name them. You are asked for your answers while shaping, a yes on the spec, and a go to merge. There are no tickets: pieces are a list in the spec, and progress is in `docs/state.md`. There are no session logs either: git and the specs hold the history, including what was tried and didn't work. `land` keeps two logs current where a project has them: `CHANGELOG.md` for its users, and `docs/changelog/` with a short file per working day, for billing and picking up cold. Work too big or foggy for one spec gets a `map` first.
 
 ## What it assumes
 
