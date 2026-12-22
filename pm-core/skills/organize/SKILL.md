@@ -31,6 +31,8 @@ Moving and changing are separate commits. First move things without altering wha
 
 ## FileMaker
 
+Claim the file before changing it (`in_use.py`, see `handoff`).
+
 - Work from an XML export of the file (Save a Copy as XML, or the DDR). Use it to find which scripts, layouts, buttons and triggers call each script.
 - Make one script folder per chunk, named for the job: Invoicing, Scheduling, Sync. Avoid folders by kind, such as "Button scripts". Inside each, separate the scripts others may call from the helpers only that chunk uses, with a subfolder or a naming prefix. Keep truly shared helpers in one small Utilities folder.
 - Moving a script to another folder doesn't break the scripts and buttons that call it. **Renaming can:** Perform Script by name, the Data API, OData, `fmp://` links and outside tools look scripts up by name. Search for the name first, and check server schedules.

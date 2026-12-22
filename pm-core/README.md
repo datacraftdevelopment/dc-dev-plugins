@@ -2,7 +2,7 @@
 
 The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text. It runs on its own: no other plugin is needed.
 
-**Status: 0.1.2, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
+**Status: 0.1.3, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
 
 ```
 /plugin uninstall pm-sp@dc-dev-plugins
@@ -29,6 +29,8 @@ Extras load only when a job needs them: `backlog`, `second-opinion`, `design-han
 ## Stepping away
 
 One phrase commits, pushes, merges what is finished, removes merged worktree folders and branches, updates the state file and reports. It never merges unfinished work or past a failing check, and it leaves production deploys and releases to you.
+
+`scripts/in_use.py` keeps two sessions from changing the same FileMaker file or live database at once. A session claims it first, and a second one is told who has it. Every worktree sees the claims. Another computer doesn't.
 
 `scripts/cleanup.py` does the deleting. It removes a branch only when all its commits are in the base, and a folder only when it is clean, nothing is running in it, and it holds no ignored file that exists nowhere else. It never forces.
 
