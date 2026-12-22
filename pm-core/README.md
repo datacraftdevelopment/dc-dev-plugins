@@ -19,7 +19,12 @@ The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like a
 | `land` | One fresh review, a merge pinned to the reviewed commit, then proof on the real thing | "merge it", "is it really done?" |
 | `handoff` | Opens, re-aims and closes a session from `docs/state.md` | "what's next", "stepping away" |
 
-Extras load only when a job needs them: `second-opinion`, `design-handoff`, `glossary`, `organize`, `okf`, `ui-test`, `gate-hooks`, `credential-guard`, `scaffold`.
+Extras load only when a job needs them: `backlog`, `second-opinion`, `design-handoff`, `glossary`, `organize`, `okf`, `ui-test`, `gate-hooks`, `credential-guard`, `scaffold`.
+
+## Two kinds of work
+
+- **New, from scratch:** `shape` (or `map` when it is big), then build.
+- **Changes to something that exists:** bugs, features and client requests go through `backlog`. It takes in a long list, sorts it and recommends. You pick, and only what you pick moves to Next in `docs/state.md`. `docs/backlog.md` keeps every request, with what became of it: picked, not now, declined or done. Then a bug or small change is just done, and a feature goes through `shape`.
 
 ## Stepping away
 

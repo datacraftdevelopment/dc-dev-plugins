@@ -14,7 +14,7 @@ CORE = ROOT / 'pm-core'
 CLEANUP = CORE / 'scripts/cleanup.py'
 
 MAIN_SKILLS = {'shape', 'map', 'lead', 'land', 'handoff'}
-EXTRAS = {'second-opinion', 'scaffold', 'design-handoff', 'glossary', 'organize', 'okf', 'ui-test',
+EXTRAS = {'backlog', 'second-opinion', 'scaffold', 'design-handoff', 'glossary', 'organize', 'okf', 'ui-test',
           'gate-hooks', 'credential-guard'}
 
 

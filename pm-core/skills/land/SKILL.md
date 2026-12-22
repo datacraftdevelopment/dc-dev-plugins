@@ -43,7 +43,7 @@ These always need the user's own words about that action: a production deploy or
 
 ## 4. Prove it
 
-Merged is not done. Run each Acceptance line in the spec against the real thing: the running app, the deployed site, the delivered file. Tick it in the spec with the commit, the date and what you saw. Leave a line unticked if it failed or you couldn't run it, and say why. Lines marked `(user)` go to the user as one short list.
+Merged is not done. Run each Acceptance line in the spec against the real thing: the running app, the deployed site, the delivered file. Tick it in the spec with the commit, the date and what you saw. Leave a line unticked if it failed or you couldn't run it, and say why. Lines marked `(user)` go to the user as one short list. If the work came from `docs/backlog.md`, move it to Done there.
 
 After a production deploy, repeat the lines that matter there.
 

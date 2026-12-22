@@ -61,4 +61,4 @@ Goal: <what is true when this project succeeds>
 - <date>: <idea>
 ```
 
-Keep it under a page. A decision that will puzzle someone later goes in `docs/adr/`.
+Keep it under a page. A longer list of ideas or requests goes in `docs/backlog.md` (see `backlog`).
