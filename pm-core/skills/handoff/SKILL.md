@@ -9,7 +9,7 @@ description: "Open, re-aim or close a work session using one state file, so the 
 
 ## Open: "what's next"
 
-Pull if the tree is clean, then read `docs/state.md` and the commits and open pull requests since it was last changed. If it disagrees with git, trust git and correct the file. In an older project without one, build it from `docs/specs/`, `docs/plans/` and the newest files in `_pm/sessions/`, and leave those as they are.
+Pull if the tree is clean, then read `docs/state.md` and the commits and open pull requests since it was last changed. If it disagrees with git, trust git and correct the file. In an older project without one, build it from `TASKS.md`, `docs/specs/`, `docs/plans/` and the newest `_pm/sessions/`, and leave those as they are.
 
 Tell the user in a few lines where things stand, what waits on them, and the one thing you recommend. If they named the work, just start.
 

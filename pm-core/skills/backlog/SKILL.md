@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: "Keep the work someone might do apart from the work that was decided: catch ideas as they come, take in a long list from a client or a meeting, sort it, and help the user choose what gets done. Use when the user says \"idea:\", \"add this to the backlog\", \"here's the client's list\", \"go through these requests\", \"what should we do next out of these\" or \"clean up the backlog\", or shares meeting notes full of requests."
+description: "Keep the work someone might do apart from the work that was decided: catch ideas as they come, take in a long list from a client or a meeting, sort it, and help the user choose what gets done. Use when the user says \"idea:\", \"add this to the backlog\", \"here's the client's list\", \"go through these requests\", \"what should we do next out of these\" or \"clean up the backlog\", or shares meeting notes, a Granola link or a transcript."
 ---
 
 # Backlog
@@ -33,11 +33,23 @@ Questions for them:
 
 When everything under a letter has a final outcome, move that section to `docs/backlog-done.md`, so this file stays short enough to read. In a public or shared repo, leave out client names and private details.
 
+An older project's `TASKS.md` can stay the backlog as it is. Say so in `CLAUDE.md`, and read it wherever this skill says `docs/backlog.md`.
+
 If the client has a tracker of their own, such as Basecamp, this file stays the one source of truth. Put their item's id on the line instead of copying statuses back and forth, and never edit what they wrote.
 
 ## One idea
 
 Save it at once, say so in a few words, and carry on with the work. Don't discuss it unless the user does.
+
+## A meeting in Granola
+
+The user may paste the summary, paste a link, or just say which meeting. With the Granola connector, find it by link, name or date.
+
+1. **Read the summary, then check the transcript.** A summary drops small requests and flattens the client's words. Search the transcript for what they asked for, complained about, decided and said about timing or order. If you can't reach the transcript, say the list comes from the summary alone.
+2. **Tell apart** what the client asked for, what the user promised, and what was only talked about. A suggestion from the user isn't a client request. If it isn't clear who said something, say so.
+3. **Keep a short note** in `docs/meetings/YYYY-MM-DD-<topic>.md`: the client's order, what was decided, useful background, anything unclear, and the Granola link. Leave the transcript in Granola.
+
+Then treat the requests as a list, below. What the user wants back is a plan to agree on, not another summary.
 
 ## A list from a client or a meeting
 

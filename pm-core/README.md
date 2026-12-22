@@ -2,7 +2,7 @@
 
 The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text. It runs on its own: no other plugin is needed.
 
-**Status: 0.1.3, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
+**Status: 0.1.4, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
 
 ```
 /plugin uninstall pm-sp@dc-dev-plugins
@@ -24,7 +24,7 @@ Extras load only when a job needs them: `backlog`, `second-opinion`, `design-han
 ## Two kinds of work
 
 - **New, from scratch:** `shape` (or `map` when it is big), then build.
-- **Changes to something that exists:** bugs, features and client requests go through `backlog`. It takes in a long list, sorts it and recommends. You pick, and only what you pick moves to Next in `docs/state.md`. `docs/backlog.md` keeps every request under the meeting it came from, with what became of it: picked, not now, declined or done. Then a bug or small change is just done, and a feature goes through `shape`.
+- **Changes to something that exists:** bugs, features and client requests go through `backlog`. It takes in a long list or a Granola meeting, sorts it and recommends. You pick, and only what you pick moves to Next in `docs/state.md`. `docs/backlog.md` keeps every request under the meeting it came from, with what became of it: picked, not now, declined or done. Then a bug or small change is just done, and a feature goes through `shape`.
 
 ## Stepping away
 
@@ -55,6 +55,7 @@ Talk it through, try anything that is easier to see than describe, write one pag
 
 - `git`, `gh` and Python 3.9 or later.
 - Claude Code 2.1.236 or later for nested sessions, 2.1.333 or later for `/code-review` to read `REVIEW.md`.
+- The Granola connector is optional. With it, `backlog` reads a meeting's summary and transcript itself.
 - Ringer is optional. With it, `second-opinion` adds a reader from another vendor and `ui-test` can use Codex to drive the app.
 - Turn off `agent-runway`: its shaping and building skills overlap with these.
 - Turn off upstream Superpowers. It tells every session to load a skill before doing anything, which works against this plugin.
