@@ -2,7 +2,7 @@
 
 The small pm, written for Opus 5.6 and Fable 5.2. It says what done looks like and leaves the how to the model. Rules that must hold are enforced by checks, not by louder text. It runs on its own: no other plugin is needed.
 
-**Status: 0.1.0, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
+**Status: 0.1.1, not yet proven on real work.** `pm` and `pm-sp` are unchanged. Install one of the three on a machine, never two: they share the credential guard and several skill names.
 
 ```
 /plugin uninstall pm-sp@dc-dev-plugins
@@ -25,7 +25,7 @@ Extras load only when a job needs them: `second-opinion`, `design-handoff`, `glo
 
 One phrase commits, pushes, merges what is finished, removes merged worktree folders and branches, updates the state file and reports. It never merges unfinished work or past a failing check, and it leaves production deploys and releases to you.
 
-`scripts/cleanup.py` does the deleting. It removes a branch only when all its commits are in the base, and a folder only when it is clean and holds no ignored file that exists nowhere else. It never forces.
+`scripts/cleanup.py` does the deleting. It removes a branch only when all its commits are in the base, and a folder only when it is clean, nothing is running in it, and it holds no ignored file that exists nowhere else. It never forces.
 
 **Auto mode blocks merging a pull request no person has approved**, so without this step it may stop at the merge. Allow it once per machine in `~/.claude/settings.json`, keeping any entries you already have:
 
