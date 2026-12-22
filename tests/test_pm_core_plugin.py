@@ -77,6 +77,11 @@ class PluginTests(unittest.TestCase):
         for path in (CORE / 'skills').rglob('*.md'):
             self.assertNotRegex(path.read_text(), r'(?i)runway', path)
 
+    def test_a_meeting_is_planned_from_its_transcript(self):
+        text = (CORE / 'skills/backlog/SKILL.md').read_text()
+        self.assertIn('Pull the full transcript every time', text)
+        self.assertIn("If the transcript can't be reached, stop before planning", text)
+
     def test_nested_sessions_name_a_model(self):
         text = (CORE / 'skills/lead/SKILL.md').read_text()
         self.assertIn('claude --bg --model <sonnet|opus>', text)

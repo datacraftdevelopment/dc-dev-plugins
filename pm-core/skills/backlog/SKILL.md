@@ -43,14 +43,16 @@ Save it at once, say so in a few words, and carry on with the work. Don't discus
 
 ## A meeting in Granola
 
-The user may paste the summary, paste a link, or just say which meeting. With the Granola connector, find it by link, name or date.
+The user usually pastes only the summary. That says which meeting it was. It isn't enough to plan from, because nuance gets lost in it. Pull the full transcript every time, without being asked.
 
-1. **Start with the user's own notes,** then the summary. What they typed during the meeting often holds the priority order. The screenshots show what was on screen when something was discussed.
-2. **Then read the transcript** for what the client asked for, complained about, decided and said about timing. A summary drops small requests and can turn one into something else. Read it whole when you can: search excerpts are cut short. If you can't reach it, say the list comes from the summary alone.
-3. **Tell apart** what the client asked for, what the user promised, and what was only talked about. A suggestion from the user isn't a client request. Transcripts often don't name the speaker, so say when you aren't sure who said it.
-4. **Keep a short note** in `docs/meetings/YYYY-MM-DD-<topic>.md`: the client's order, what was decided, useful background, anything unclear, and the Granola link. Leave the transcript in Granola.
+1. **Find the meeting** with the Granola connector: by link, or by matching the pasted title, headings, people and date. Check that the headings match. If two meetings fit, ask which one.
+2. **Read the user's own notes, then the whole transcript,** page after page to the end. Search excerpts are cut short and don't count as reading it. The typed notes often hold the priority order, and the screenshots show what was on screen. Listen for what a summary flattens: the reason behind a request, conditions, doubts, a change of mind, dates, small asks said in passing.
+3. **Tell apart** what the client asked for, what the user promised, and what was only talked about. A suggestion from the user isn't a client request. The microphone is usually the user and system audio the others, but not always, so say when you aren't sure who said it.
+4. **Keep a short note** in `docs/meetings/YYYY-MM-DD-<topic>.md`: the client's order, what was decided, useful background, anything unclear, and the Granola link. Leave the transcript in Granola, and leave personal talk (health, family, money) out of every project file.
 
-Then treat the requests as a list, below. What the user wants back is a plan to agree on, not another summary.
+If the transcript can't be reached, stop before planning, say why, and ask the user to connect Granola or paste it. Go on from the summary alone only if they say so.
+
+Then treat the requests as a list, below, and say first what the transcript added or changed compared with the summary. What the user wants back is a plan to agree on, not another summary.
 
 ## A list from a client or a meeting
 
