@@ -15,15 +15,15 @@ Tell the user in a few lines where things stand, what waits on them, and the one
 
 ## During
 
-Commit working steps as you go without asking. Update the state file when something important changes: a piece finishes, the goal moves, a decision is made. If the goal changed, say what it was, what it is now and why, and fix the spec and any session still working from the old one. A session that ends without a goodbye should lose nothing.
+Commit working steps as you go without asking. Update the state file when something important changes: a piece finishes, the goal moves, a decision is made. If the goal changed, say what it was, what it is now and why, and fix the spec and any session still working from the old one. If something fails in a way worth remembering, add a line to the spec: what was tried and why it didn't work. A session that ends without a goodbye should lose nothing.
 
 ## Close: "stepping away"
 
-This one command is the user's go to commit, push, merge what is ready, clean up and set up the next session. Do it in one pass with no questions along the way, then report.
+This one command is the user's go to commit, push, merge what is ready, clean up and set up the next session. Do it in one pass without questions, then report.
 
 1. **Sort the work.** Finished means its checks pass on the last commit and nothing about it is unresolved.
 2. **Finished work:** commit it, push it and merge it with `land`.
-3. **Unfinished work:** commit it to its own branch, push it, and leave it unmerged. Never merge half-done work to look tidy.
+3. **Unfinished work:** commit it to its own branch, push it, and leave it unmerged.
 4. **Update `docs/state.md`** on the base branch (or in the last branch you merge, if the base takes only pull requests): what is in progress (branch, last good commit, next step), what waits on the user, what is next, new ideas. Remove what is finished.
 5. **Clean up after yourself.** Stop the nested sessions and dev servers you started, and delete your scratch files and any mockup no spec links to. Then remove finished worktree folders and branches, including leftovers from earlier sessions. Run it from the main checkout after a fetch:
 
@@ -35,11 +35,11 @@ This one command is the user's go to commit, push, merge what is ready, clean up
 6. **Leave it ready:** the main checkout is on the base branch, up to date and clean, with the checks passing.
 7. **Report in a few lines:** what merged, what didn't and why, what was cleaned up, what waits on the user, and a one-line prompt for the next session. If something kept slowing this session down, suggest one fix for it, a check rather than a rule where a check can catch it.
 
-Keep these for the user, listed once at the end instead of asked along the way: a production deploy or release, a merge that triggers one unless `CLAUDE.md` allows it, a message to a client, a failing check, and changes you didn't make and can't explain. If a permission check refuses a step, leave that step ready with its exact command and carry on with the rest.
+Keep these for the user, listed once at the end instead of asked along the way: a production deploy or release, a merge that triggers one unless `CLAUDE.md` allows it, anything a client will see (leave it as a draft), a failing check, and changes you didn't make and can't explain. If a permission check refuses a step, leave that step ready with its exact command and carry on with the rest.
 
 "Just save it" or "don't merge" skips step 2 and any cleanup of unmerged work.
 
-If `docs/agents/client-face.md` exists, follow its close-out step.
+If `docs/agents/client-face.md` exists, draft its close-out. Post nothing.
 
 ## State file
 
@@ -61,4 +61,4 @@ Goal: <what is true when this project succeeds>
 - <date>: <idea>
 ```
 
-Keep it under a page. A decision that will puzzle someone later goes in `docs/adr/`.
+Keep it under a page. A longer list of ideas or requests goes in `docs/backlog.md` (see `backlog`).
