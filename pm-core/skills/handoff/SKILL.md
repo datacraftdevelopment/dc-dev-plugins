@@ -25,13 +25,13 @@ This one command is the user's go to commit, push, merge what is ready, clean up
 2. **Finished work:** commit it, push it and merge it with `land`.
 3. **Unfinished work:** commit it to its own branch, push it, and leave it unmerged. Never merge half-done work to look tidy.
 4. **Update `docs/state.md`** on the base branch (or in the last branch you merge, if the base takes only pull requests): what is in progress (branch, last good commit, next step), what waits on the user, what is next, new ideas. Remove what is finished.
-5. **Clean up after yourself.** Stop the nested sessions and dev servers you started, and delete your scratch files and mockups. Then remove finished worktree folders and branches, including leftovers from earlier sessions. Run it from the main checkout after a fetch:
+5. **Clean up after yourself.** Stop the nested sessions and dev servers you started, and delete your scratch files and any mockup no spec links to. Then remove finished worktree folders and branches, including leftovers from earlier sessions. Run it from the main checkout after a fetch:
 
    ```bash
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cleanup.py" --root <main checkout> --base origin/<base> --mine <branches you merged> --old --remote --apply
    ```
 
-   It removes only what is already merged and clean, and lists what it kept and why. Don't force the rest. After a squash merge it keeps the branch, because the commits differ: confirm the merge on GitHub, then remove that one yourself.
+   It removes only what is merged, clean and not in use, and lists what it kept and why. Don't force the rest. If a folder was kept only for build output you can make again, delete that output and rerun. A squash-merged branch is kept because its commits differ. Remove it yourself only if its last commit is the one the merged pull request ended on (`headRefOid`) and its folder has nothing else worth keeping.
 6. **Leave it ready:** the main checkout is on the base branch, up to date and clean, with the checks passing.
 7. **Report in a few lines:** what merged, what didn't and why, what was cleaned up, what waits on the user, and a one-line prompt for the next session. If something kept slowing this session down, suggest one fix for it, a check rather than a rule where a check can catch it.
 

@@ -100,7 +100,7 @@ class CleanupTests(unittest.TestCase):
         git(self.repo, 'config', 'user.name', 'Test')
         git(self.repo, 'config', 'commit.gpgsign', 'false')
         git(self.repo, 'remote', 'add', 'origin', str(self.origin))
-        (self.repo / '.gitignore').write_text('*.local\nnode_modules/\n')
+        (self.repo / '.gitignore').write_text('*.local\nnode_modules/\nbuild/\n')
         git(self.repo, 'add', '.gitignore')
         git(self.repo, 'commit', '-qm', 'start')
         git(self.repo, 'push', '-q', '-u', 'origin', 'main')
@@ -165,6 +165,25 @@ class CleanupTests(unittest.TestCase):
         (self.repo / 'env.local').write_text('A=1')  # now a copy exists in the main checkout
         self.assertEqual(len(self.clean('--mine', 'ignored', '--apply')['removed']), 1)
         self.assertFalse(tree.exists())
+
+    def test_a_build_folder_is_not_assumed_disposable(self):
+        tree = self.branch('built')
+        (tree / 'build').mkdir()
+        for n in range(7):
+            (tree / f'build/{n}.dmg').write_text('signed, exists nowhere else')
+        why = self.why(self.clean('--mine', 'built', '--apply'), 'built')
+        self.assertIn('build/0.dmg', why)
+        self.assertIn('2 more', why)
+        self.assertTrue(tree.exists())
+
+    def test_keeps_a_folder_a_process_is_running_in(self):
+        tree = self.branch('live')
+        server = subprocess.Popen([sys.executable, '-c', 'print(1, flush=True); input()'], cwd=tree,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.addCleanup(lambda: (server.communicate(b'\n'), None))
+        server.stdout.readline()
+        self.assertIn('running', self.why(self.clean('--mine', 'live', '--apply'), 'live'))
+        self.assertTrue(tree.exists())
 
     def test_keeps_locked_and_current_folder(self):
         locked, here = self.branch('locked'), self.branch('here')

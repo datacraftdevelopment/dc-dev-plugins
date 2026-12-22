@@ -7,8 +7,8 @@ cleanup.py --root <repo> --base <branch> --apply --mine a b  remove these branch
     --remote    also delete the --mine branches on origin
 
 A branch goes only when every commit on it is already in the base. Its worktree
-goes only when it is clean, unlocked, not the current folder, and holds no
-ignored file that exists nowhere else. Everything kept is listed with a reason.
+goes only when it is clean, unlocked, no process is running in it, and it holds
+no ignored file that exists nowhere else. Everything kept is listed with a reason.
 Nothing is ever forced.
 """
 import argparse
@@ -21,9 +21,10 @@ import sys
 import time
 
 DAY = 24 * 60 * 60
-# Ignored files that a build or an install recreates.
-REBUILT = {'node_modules', '.venv', 'venv', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache',
-           'dist', 'build', '.build', '.next', '.turbo', '.cache', 'coverage', 'target', 'DerivedData', '.DS_Store'}
+# Ignored files that only a tool writes, so an install or a run recreates them. Names like build, dist
+# and target are left out: they can hold a signed release or a file someone put there.
+REBUILT = {'node_modules', '.venv', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache',
+           '.build', '.next', '.turbo', 'DerivedData', '.DS_Store'}
 
 # Long-lived branches are often fully merged without being finished. Only --mine removes one.
 LONG_LIVED = re.compile(r'(main|master|trunk|dev|develop|staging|production|prod|gh-pages|release([/-].*)?)$')
@@ -66,6 +67,17 @@ def only_copy(tree, main):
     return found
 
 
+def folders_in_use():
+    """The current folder of every process we can see, or None when lsof can't say."""
+    try:
+        out = subprocess.run(['lsof', '-n', '-P', '-w', '-d', 'cwd', '-Fn'], capture_output=True, text=True,
+                             errors='replace', timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    # lsof exits 1 for harmless reasons. It always sees this process, so no output means it failed.
+    return [Path(line[1:]) for line in out.splitlines() if line.startswith('n/')] or None
+
+
 def last_touched(root, branch, tree):
     # %gd is when the branch last moved here; a commit's own date can be older.
     moved = git(root, 'reflog', 'show', '-1', '--date=unix', '--format=%gd', f'refs/heads/{branch}', '--',
@@ -78,7 +90,7 @@ def last_touched(root, branch, tree):
     return max(times)
 
 
-def reason_to_keep(root, main, base, branch, tree):
+def reason_to_keep(root, main, base, branch, tree, in_use, named):
     if git(root, 'merge-base', '--is-ancestor', f'refs/heads/{branch}', base, check=False).returncode:
         return f'has commits that are not in {base}'
     if not tree:
@@ -90,11 +102,16 @@ def reason_to_keep(root, main, base, branch, tree):
         return 'its folder is locked, so something may be using it'
     if Path.cwd().resolve().is_relative_to(path.resolve()):
         return 'this session is inside its folder'
+    if in_use is None and not named:
+        return "can't tell whether a session is running in its folder, because lsof didn't answer"
+    if any(folder.is_relative_to(path.resolve()) for folder in in_use or []):
+        return 'a session or server is running in its folder'
     if git(path, 'status', '--porcelain').stdout.strip():
         return 'its folder has uncommitted changes'
     lonely = only_copy(path, main)
     if lonely:
-        return 'its folder has ignored files found nowhere else: ' + ', '.join(lonely[:5])
+        return 'its folder has ignored files found nowhere else: ' + ', '.join(lonely[:5]) + (
+            f' and {len(lonely) - 5} more' if len(lonely) > 5 else '')
     return None
 
 
@@ -106,6 +123,7 @@ def run(root, base, mine=(), old=False, remote=False, apply=False):
     in_main = trees[0]['branch']
     local = git(root, 'for-each-ref', '--format=%(refname:short)', 'refs/heads').stdout.split()
     report = {'removed': [], 'would_remove': [], 'kept': [], 'missing': [b for b in mine if b not in local]}
+    in_use = folders_in_use()
     base_name = base.removeprefix('refs/heads/').removeprefix('origin/')
     for branch in local:
         if branch in {base_name, in_main}:
@@ -114,7 +132,7 @@ def run(root, base, mine=(), old=False, remote=False, apply=False):
             continue
         tree = by_branch.get(branch)
         item = {'branch': branch, **({'folder': str(tree['path'])} if tree else {})}
-        why = reason_to_keep(root, main, base, branch, tree)
+        why = reason_to_keep(root, main, base, branch, tree, in_use, branch in mine)
         if not why and branch not in mine:
             if not old:
                 why = 'finished, but not named'
